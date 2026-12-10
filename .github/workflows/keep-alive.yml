@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping API no Render e banco no Supabase
-        run: curl -fsS --max-time 120 https://SEU-SERVICO.onrender.com/api/ping
+        run: curl -fsS --max-time 120 https://tecsource-inventory-management-system.onrender.com/api/ping

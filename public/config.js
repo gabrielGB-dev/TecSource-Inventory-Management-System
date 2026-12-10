@@ -9,7 +9,7 @@
 (() => {
     'use strict';
 
-    const RENDER_API_URL = 'https://SEU-SERVICO.onrender.com';
+    const RENDER_API_URL = 'https://tecsource-inventory-management-system.onrender.com';
     const ehLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
     const API_URL = (ehLocalhost ? window.location.origin : RENDER_API_URL).replace(/\/+$/, '');
 
