@@ -1,0 +1,13 @@
+name: keep-alive
+
+on:
+  schedule:
+    - cron: '0 9 */3 * *'   # A cada 3 dias (evita pausa de 7 dias do Supabase e acorda o Render)
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API no Render e banco no Supabase
+        run: curl -fsS --max-time 120 https://SEU-SERVICO.onrender.com/api/ping

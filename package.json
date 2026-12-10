@@ -1,0 +1,32 @@
+{
+    "name": "tecsource",
+    "version": "1.5.0",
+    "type": "module",
+    "main": "server/src/index.js",
+    "scripts": {
+        "start": "node server/src/index.js",
+        "db:setup": "node server/scripts/db-setup.js",
+        "db:demo": "node server/scripts/db-setup.js --demo",
+        "db:check": "node server/scripts/db-check.js",
+        "db:reset": "node server/scripts/db-setup.js --reset",
+        "demo:reset": "node server/scripts/db-setup.js --reset --demo --yes",
+        "feira:reset": "node server/scripts/db-setup.js --feira --yes",
+        "feira:check": "node server/scripts/feira-check.mjs",
+        "seed:nacional": "node server/scripts/db-setup.js --nacional",
+        "nacional:reset": "node server/scripts/db-setup.js --nacional --limpar --yes"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "dependencies": {
+        "bcrypt": "^5.1.1",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.5",
+        "express": "^4.19.2",
+        "express-rate-limit": "^7.4.1",
+        "helmet": "^8.0.0",
+        "jsonwebtoken": "^9.0.2",
+        "pg": "^8.13.1",
+        "qrcode": "^1.5.3"
+    }
+}
