@@ -32,9 +32,9 @@
 }
 
 html {
-    height: 100%;
+    min-height: 100dvh;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     overscroll-behavior-x: none;
 }
 
@@ -42,7 +42,7 @@ body {
     margin: 0;
     min-height: 100dvh;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     overscroll-behavior-x: none;
     background: var(--bg);
     color: var(--text);
@@ -189,7 +189,7 @@ button {
     width: 100%;
     overflow-x: clip;
     margin: 0 auto;
-    padding: 14px 12px calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+    padding: 14px 12px calc(var(--tabbar-h) + max(8px, var(--safe-bottom)) + 28px);
 }
 
 .pane {
@@ -1396,12 +1396,14 @@ input::placeholder {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 30;
+    z-index: 40;
     contain: layout style;
     background: #fff;
     border-top: 1px solid var(--border);
     box-shadow: 0 -2px 10px rgb(15 34 51 / .05);
-    padding-bottom: var(--safe-bottom);
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 
 .tabbar-inner {
