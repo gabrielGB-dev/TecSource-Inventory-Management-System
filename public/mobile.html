@@ -101,31 +101,14 @@
 
                 <div id="alertas"></div>
 
-                <div id="dicaBoasVindas" class="welcome hidden">
-                    <div>
-                        <strong>Primeira vez por aqui?</strong>
-                        <span>Toque em <b>?</b> no topo para ver o guia. Cada tela tem dicas curtas.</span>
-                    </div>
-                    <button id="btnFecharDica" type="button">Entendi</button>
-                </div>
-
                 <div class="card ind-mobile-card">
                     <div class="corte-card-head">
-                        <strong>Validação (Antes vs. Depois)</strong>
-                        <span>tempo e acurácia</span>
+                        <strong>Acurácia (Antes vs. Depois)</strong>
+                        <span>validação</span>
                     </div>
                     <div id="indicadoresMobile" class="ind-mobile-body">
                         <span class="muted">Carregando indicadores…</span>
                     </div>
-                </div>
-
-                <div class="card corte-card">
-                    <div class="corte-card-head">
-                        <strong>Metragem cortada</strong>
-                        <span>contagem automática via QR</span>
-                    </div>
-                    <div id="corteMini" class="corte-mini"></div>
-                    <div id="corteTopMobile"></div>
                 </div>
 
                 <div class="search-box">
@@ -133,17 +116,16 @@
                         <circle cx="11" cy="11" r="7" />
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
-                    <input id="buscaTecido" type="search" placeholder="Buscar tecido ou código"
+                    <input id="buscaTecido" type="search" placeholder="Buscar por nome ou código..."
                         autocomplete="off" enterkeyhint="search">
                 </div>
 
                 <div class="filters">
                     <div class="chips" id="chipsSituacao" role="group" aria-label="Filtrar por situação">
                         <button class="chip active" data-situacao="">Todos</button>
-                        <button class="chip" data-situacao="alerta">Abaixo do mínimo</button>
-                        <button class="chip" data-situacao="ok">OK</button>
-                        <button class="chip" data-situacao="baixo">Baixo</button>
                         <button class="chip" data-situacao="critico">Crítico</button>
+                        <button class="chip" data-situacao="baixo">Baixo</button>
+                        <button class="chip" data-situacao="ok">OK</button>
                     </div>
                     <select id="ordemTecidos" class="select" aria-label="Ordenar lista">
                         <option value="nome|asc">Nome (A–Z)</option>
@@ -317,12 +299,7 @@
                     <div id="etiquetaTecido" class="etiqueta hidden"></div>
                 </div>
 
-                <div class="card tip-card">
-                    <strong>Já tem o tecido cadastrado?</strong>
-                    <p>Não crie outro. Volte ao Painel e toque em <b>＋ Estoque</b> no cartão do tecido para criar rolos
-                        novos ou repor metros.</p>
-                    <button id="btnIrPainel" class="btn-secondary">Ir para o Painel</button>
-                </div>
+                <button id="btnIrPainel" class="btn-secondary btn-voltar-painel" type="button">← Voltar para o Painel</button>
             </section>
 
             <!-- ===== HISTÓRICO ===== -->
@@ -446,7 +423,7 @@
                 (<em>http://…</em>) a interface mobile funciona normalmente, mas a instalação fica indisponível.
             </p>
 
-            <a class="sheet-item" href="./index.html">
+            <a class="sheet-item" href="./index.html?desktop=1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <rect x="2" y="3" width="20" height="14" rx="2" />
                     <line x1="8" y1="21" x2="16" y2="21" />

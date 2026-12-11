@@ -4,7 +4,7 @@
    - Navegação: network-first com fallback para o shell em cache (offline).
    - API: sempre rede (dados de estoque nunca devem ser servidos do cache).
 */
-const VERSAO = 'tecsource-v15';
+const VERSAO = 'tecsource-v16';
 const CACHE = `${VERSAO}-estatico`;
 
 const ESTATICOS = [

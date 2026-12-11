@@ -10,6 +10,21 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <link rel="stylesheet" href="./style.css">
+    <script>
+        (function () {
+            try {
+                var p = new URLSearchParams(location.search);
+                if (p.get('desktop') === '1') {
+                    sessionStorage.setItem('tecsource_force_desktop', '1');
+                    return;
+                }
+                if (sessionStorage.getItem('tecsource_force_desktop') === '1') return;
+                if (window.matchMedia('(max-width: 768px)').matches) {
+                    location.replace('./mobile.html' + location.search + location.hash);
+                }
+            } catch (e) { /* ignora */ }
+        })();
+    </script>
 </head>
 
 <body>
@@ -98,76 +113,19 @@
 
             <main class="content">
 
-                <!-- Fluxo operacional em 3 passos -->
-                <div class="guia-feira" role="note" aria-label="Fluxo rápido de mesa de corte em 3 passos">
-                    <div class="guia-passo">
-                        <span class="guia-num">1</span>
-                        <span><b>Escaneie</b> o QR do tecido ou busque pelo nome</span>
-                    </div>
-                    <div class="guia-passo">
-                        <span class="guia-num">2</span>
-                        <span><b>Toque</b> na metragem (baixa parcial ou sobra do rolo)</span>
-                    </div>
-                    <div class="guia-passo">
-                        <span class="guia-num">3</span>
-                        <span><b>Confirme</b> — saldo, tempo e auditoria gravados na hora</span>
-                    </div>
-                    <p class="guia-nota">Sem internet? A fila local guarda os lançamentos neste aparelho e sincroniza automaticamente ao reconectar.</p>
-                </div>
-
                 <!-- PAINEL -->
                 <section id="tab-painel" class="tabpane active">
-                    <div class="kpis" id="kpis"></div>
+                    <div class="kpis kpis-4" id="kpis"></div>
                     <div id="alertas"></div>
 
-                    <div id="dicaBoasVindas" class="welcome hidden">
-                        <div>
-                            <strong>Primeira vez por aqui?</strong>
-                            <span>Use <b>Como usar</b> no topo para ver o guia. Os botões <b>?</b> explicam cada
-                                função.</span>
-                        </div>
-                        <button id="btnFecharDica" class="link" type="button">Entendi</button>
-                    </div>
-
-                    <div class="panel" id="painelIndicadoresBox">
-                        <div class="panel-head">
-                            <div class="panel-title">
-                                <h3>Eficiência e acurácia (Antes vs. Depois)</h3>
-                                <button class="help-dot" type="button" aria-label="Como são calculados estes indicadores?"
-                                    data-tip="Compara o tempo real cronometrado nas baixas via QR com o registro manual tradicional (~45 s), e a acurácia física apurada nas conferências de inventário antes e depois da implantação do TecSource.">?</button>
-                            </div>
-                            <small>indicadores de validação operacional</small>
-                        </div>
-                        <div class="panel-body" id="painelIndicadores">
-                            <span class="muted">Calculando indicadores…</span>
-                        </div>
-                    </div>
-
                     <div class="panel">
                         <div class="panel-head">
                             <div class="panel-title">
-                                <h3>Metragem cortada</h3>
-                                <button class="help-dot" type="button" aria-label="O que é metragem cortada?"
-                                    data-tip="Total de metros registrados em cortes. Hoje e nos últimos 7 e 30 dias. Atualiza a cada 30 segundos e após cada corte.">?</button>
-                            </div>
-                            <small>contagem automática via QR</small>
-                        </div>
-                        <div class="panel-body cortes-body">
-                            <div class="corte-kpis" id="corteKpis"></div>
-                            <div id="corteTop" class="corte-top"></div>
-                        </div>
-                    </div>
-
-                    <div class="panel">
-                        <div class="panel-head">
-                            <div class="panel-title">
-                                <h3>Tecidos</h3>
-                                <button class="help-dot" type="button" aria-label="Como ler a lista de tecidos"
-                                    data-tip="Saldo = metros disponíveis. Mínimo = alerta de reposição. Consumo 30d = metros cortados no período. Cobertura = quantos dias o saldo dura. Use ＋ Estoque para dar entrada em um tecido já cadastrado.">?</button>
+                                <h3>Tecidos em estoque</h3>
                             </div>
                             <small id="qtdConsulta"></small>
                         </div>
-                        <div class="toolbar">
+                        <div class="toolbar toolbar-clean">
                             <input id="buscaTecido" class="busca" type="search"
                                 placeholder="Buscar por nome ou código..." autocomplete="off">
                             <select id="filtroSituacao" class="filtro" aria-label="Filtrar por situação">
@@ -177,6 +135,13 @@
                                 <option value="baixo">Baixo</option>
                                 <option value="critico">Crítico</option>
                             </select>
+                            <div class="chips-inline" id="chipsPainelDesktop" role="group" aria-label="Filtro rápido">
+                                <button type="button" class="chip-d active" data-sit="">Todos</button>
+                                <button type="button" class="chip-d crit" data-sit="critico">Crítico</button>
+                                <button type="button" class="chip-d warn" data-sit="baixo">Baixo</button>
+                                <button type="button" class="chip-d ok" data-sit="ok">OK</button>
+                            </div>
+                            <button type="button" id="btnIrNovoTecido" class="btn-primary btn-nova-entrada">＋ Novo tecido</button>
                         </div>
                         <div class="table-wrap">
                             <table class="table">
@@ -342,15 +307,8 @@
                             <label>Responsável pelo cadastro
                                 <input id="usuarioTecido" autocomplete="name">
                             </label>
-                            <button id="btnTecido" class="btn-primary wide" type="button">Salvar tecido</button>
+                            <button id="btnTecido" class="btn-primary wide" type="button">Salvar e gerar QR Code</button>
                             <div id="etiquetaTecido" class="etiqueta hidden"></div>
-                        </div>
-                    </div>
-                    <div class="panel narrow tip-card">
-                        <div class="panel-body">
-                            <strong>Já tem o tecido cadastrado?</strong>
-                            <p>Não crie outro. Volte ao <b>Painel</b> e clique em <b>＋ Estoque</b> no tecido para criar
-                                rolos novos ou repor metros em um rolo existente.</p>
                         </div>
                     </div>
                 </section>

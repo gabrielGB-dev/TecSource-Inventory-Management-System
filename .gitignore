@@ -10,6 +10,16 @@ node_modules/
 !.env.example
 !server/.env.example
 
+# Documentos Word (formulários INTEGRA e backups)
+*INTEGRA*FORMULARIOS*/
+*INTEGRA*FORMULARIOS*/*
+backup/
+**/backup/
+backup_pre_edicao/
+**/backup_pre_edicao/
+*.docx
+~$*.docx
+
 # Logs e arquivos temporários
 *.log
 .DS_Store

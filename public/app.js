@@ -438,13 +438,29 @@ function updateSetasOrdem() {
     });
 }
 
-function renderKpis(resumo) {
+let ultimoResumo = null;
+let ultimoInd = null;
+
+function renderKpis(resumo, ind = ultimoInd) {
+    if (!resumo) return;
+    ultimoResumo = resumo;
+    if (ind) ultimoInd = ind;
+
     const alertas = Number(resumo.total_alertas || 0);
     const criticos = Number(resumo.total_criticos || 0);
     const baixos = Number(resumo.total_baixos || 0);
     const capAlertas = alertas
         ? (criticos || baixos ? `${criticos} crítico(s) · ${baixos} baixo(s)` : 'abaixo do mínimo')
         : 'estoque em dia';
+
+    const acuracia = ind?.divergencia?.depois?.acuracia_pct;
+    const antesAc = ind?.divergencia?.antes?.acuracia_pct;
+    const ganho = ind?.divergencia?.ganho_acuracia_pp;
+    const tempoS = ind?.tempo_baixa?.media_s;
+    const acVal = acuracia !== undefined && acuracia !== null ? `${fmt(acuracia)}%` : '—';
+    const acCap = (ganho !== undefined && antesAc !== undefined)
+        ? `+${fmt(ganho)} pp vs. manual ${fmt(antesAc)}%${tempoS !== null && tempoS !== undefined ? ` · ${fmt(tempoS)} s/baixa` : ''}`
+        : 'conferência por QR';
 
     $('#kpis').innerHTML = `
       <div class="kpi destaque">
@@ -461,6 +477,11 @@ function renderKpis(resumo) {
         <div class="k-label">Alertas</div>
         <div class="k-value">${alertas}</div>
         <div class="k-cap">${capAlertas}</div>
+      </div>
+      <div class="kpi kpi-acuracia">
+        <div class="k-label">Acurácia de inventário</div>
+        <div class="k-value">${acVal}</div>
+        <div class="k-cap">${esc(acCap)}</div>
       </div>`;
 }
 
@@ -525,51 +546,11 @@ function renderTabela(itens, resumo) {
 }
 
 async function loadIndicadores() {
-    const box = $('#painelIndicadores');
-    if (!box) return;
     try {
         const ind = await api('/api/indicadores');
-        const tb = ind.tempo_baixa;
-        const dv = ind.divergencia;
-        const tempoTxt = tb.media_s !== null ? `${fmt(tb.media_s)} s` : '—';
-        const econTxt = tb.economia_tempo_pct !== null
-            ? `−${tb.economia_tempo_pct}% vs. anotação manual (~${tb.referencia_manual_s} s)`
-            : `Referência manual: ~${tb.referencia_manual_s} s`;
-
-        box.innerHTML = `
-          <div class="ind-grid">
-            <div class="ind-bloco">
-              <div class="ind-label">Tempo médio por baixa (QR)</div>
-              <div class="ind-big">${tempoTxt}</div>
-              <div class="ind-sub pos strong">${esc(econTxt)}</div>
-              <div class="ind-meta">
-                ${tb.total_cronometradas} baixa(s) cronometrada(s)${tb.menor_s !== null ? ` · mais rápida: ${fmt(tb.menor_s)} s` : ''}${tb.hoje_media_s !== null ? ` · média hoje: ${fmt(tb.hoje_media_s)} s` : ''}
-              </div>
-            </div>
-
-            <div class="ind-bloco">
-              <div class="ind-label">Divergência de estoque (Antes → Depois)</div>
-              <div class="ind-comparativo">
-                <div class="ind-barra-linha">
-                  <span>Antes (manual)</span>
-                  <div class="ind-barra"><i class="antes" style="width:${Math.min(100, Math.max(4, dv.antes.divergencia_pct * 3))}%"></i></div>
-                  <strong class="neg">${fmt(dv.antes.divergencia_pct)}% (${fmt(dv.antes.divergencia_abs_m)} m)</strong>
-                </div>
-                <div class="ind-barra-linha">
-                  <span>Depois (TecSource)</span>
-                  <div class="ind-barra"><i class="depois" style="width:${Math.min(100, Math.max(3, dv.depois.divergencia_pct * 3))}%"></i></div>
-                  <strong class="pos">${fmt(dv.depois.divergencia_pct)}% (${fmt(dv.depois.divergencia_abs_m)} m)</strong>
-                </div>
-              </div>
-              <div class="ind-meta">
-                Acurácia: <b>${fmt(dv.antes.acuracia_pct)}%</b> → <b class="pos">${fmt(dv.depois.acuracia_pct)}%</b>
-                ${dv.reducao_divergencia_pct !== null ? ` · redução de <b>${dv.reducao_divergencia_pct}%</b> nas divergências` : ''}
-              </div>
-            </div>
-          </div>`;
-    } catch {
-        box.innerHTML = '<span class="muted">Indicadores disponíveis assim que a conexão com o servidor for restabelecida.</span>';
-    }
+        ultimoInd = ind;
+        if (ultimoResumo) renderKpis(ultimoResumo, ind);
+    } catch { /* silencioso */ }
 }
 
 async function loadDashboard() {
@@ -589,7 +570,6 @@ async function loadDashboard() {
         renderAlertas(resumo);
         renderTabela(itens, resumo);
         renderAtalhosTecidosCorte();
-        loadCortesResumo();
         loadIndicadores();
         window.TecFila?.atualizarCatalogo();
     } catch {
@@ -599,29 +579,10 @@ async function loadDashboard() {
 
 /* ===== Metragem cortada ===== */
 function renderCorteHoje(c) {
-    $('#corteHojeInfo').textContent =
-        `Hoje: ${fmt(c.totais.hoje_m)} m (${c.totais.hoje_lancamentos} baixa${c.totais.hoje_lancamentos === 1 ? '' : 's'})`;
-}
-
-async function loadCortesResumo() {
-    try {
-        const c = await api('/api/cortes/resumo?dias=30');
-        $('#corteKpis').innerHTML = `
-          <div class="corte-kpi"><span>Hoje</span><strong>${fmt(c.totais.hoje_m)} m</strong><small>${c.totais.hoje_lancamentos} corte(s)</small></div>
-          <div class="corte-kpi"><span>7 dias</span><strong>${fmt(c.totais.sete_dias_m)} m</strong><small>registros por QR</small></div>
-          <div class="corte-kpi destaque"><span>30 dias</span><strong>${fmt(c.totais.periodo_m)} m</strong><small>${c.totais.lancamentos} corte(s)</small></div>`;
-
-        const max = Math.max(...c.tecidos.map(t => t.total_m), 1);
-        $('#corteTop').innerHTML = c.tecidos.length
-            ? '<div class="corte-lista-head">Mais cortados no período</div>' + c.tecidos.slice(0, 3).map(t => `
-              <div class="corte-linha">
-                <div class="corte-linha-top"><span>${esc(t.nome)}</span><strong>${fmt(t.total_m)} m</strong></div>
-                <div class="corte-barra"><span style="width:${Math.max(3, (t.total_m / max) * 100).toFixed(1)}%"></span></div>
-              </div>`).join('')
-            : '<p class="muted corte-vazio">Nenhum corte no período. Ao registrar um corte, a metragem aparece aqui automaticamente.</p>';
-        renderCorteHoje(c);
-    } catch {
-        $('#corteTop').innerHTML = '<p class="muted corte-vazio">Não foi possível carregar a metragem cortada.</p>';
+    const el = $('#corteHojeInfo');
+    if (el) {
+        el.textContent =
+            `Hoje: ${fmt(c.totais.hoje_m)} m (${c.totais.hoje_lancamentos} baixa${c.totais.hoje_lancamentos === 1 ? '' : 's'})`;
     }
 }
 
@@ -630,7 +591,7 @@ async function loadCorteHoje() {
         const c = await api('/api/cortes/resumo?dias=7');
         renderCorteHoje(c);
     } catch {
-        $('#corteHojeInfo').textContent = 'Hoje: —';
+        if ($('#corteHojeInfo')) $('#corteHojeInfo').textContent = 'Hoje: —';
     }
 }
 
@@ -642,10 +603,27 @@ $('#buscaTecido').addEventListener('input', e => {
     }, 300);
 });
 
+function sincronizarChipsDesktop(sit) {
+    $$('#chipsPainelDesktop .chip-d').forEach(c =>
+        c.classList.toggle('active', (c.dataset.sit || '') === sit));
+}
+
 $('#filtroSituacao').addEventListener('change', e => {
     consultaEstado.situacao = e.target.value;
+    sincronizarChipsDesktop(consultaEstado.situacao);
     loadDashboard();
 });
+
+$('#chipsPainelDesktop')?.addEventListener('click', e => {
+    const b = e.target.closest('.chip-d');
+    if (!b) return;
+    consultaEstado.situacao = b.dataset.sit || '';
+    $('#filtroSituacao').value = consultaEstado.situacao;
+    sincronizarChipsDesktop(consultaEstado.situacao);
+    loadDashboard();
+});
+
+$('#btnIrNovoTecido')?.addEventListener('click', () => irParaTab('cadastro'));
 
 $$('th[data-ordem]').forEach(th => th.onclick = () => {
     const o = th.dataset.ordem;
@@ -1630,14 +1608,6 @@ $('#tbodyMov').addEventListener('click', e => {
     const m = movsCache.find(x => String(x.id) === btn.dataset.estorno);
     if (m) estornarMovimentacao(m);
 });
-
-/* ===== Dica de primeira visita ===== */
-const DICA_KEY = 'tecsource_dica_v1_4';
-if (!localStorage.getItem(DICA_KEY)) $('#dicaBoasVindas').classList.remove('hidden');
-$('#btnFecharDica').onclick = () => {
-    localStorage.setItem(DICA_KEY, '1');
-    $('#dicaBoasVindas').classList.add('hidden');
-};
 
 /* ===== Teclado ===== */
 document.addEventListener('keydown', e => {

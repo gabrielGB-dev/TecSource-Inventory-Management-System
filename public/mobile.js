@@ -461,7 +461,7 @@ function cardTecido(t) {
       </div>
       ${t.localizacao ? `<p class="tec-local">📍 ${esc(t.localizacao)}</p>` : ''}
       <div class="tec-card-btns">
-        <button type="button" class="btn-mini big ghost" data-baixa="${esc(t.codigo)}">✂ Baixa rápida</button>
+        <button type="button" class="btn-mini big ghost" data-baixa="${esc(t.codigo)}">✂ Baixar</button>
         <button type="button" class="btn-mini big" data-id="${t.id}">＋ Estoque</button>
       </div>
     </article>`;
@@ -475,22 +475,12 @@ async function loadIndicadoresMobile() {
         const tb = ind.tempo_baixa;
         const dv = ind.divergencia;
         const tempoTxt = tb.media_s !== null ? `${fmt(tb.media_s)} s` : '—';
-        const econTxt = tb.economia_tempo_pct !== null
-            ? `−${tb.economia_tempo_pct}% vs. manual (~${tb.referencia_manual_s} s)`
-            : `Ref. manual: ~${tb.referencia_manual_s} s`;
+        const econTxt = tb.economia_tempo_pct !== null ? ` (−${tb.economia_tempo_pct}%)` : '';
 
         box.innerHTML = `
-          <div class="ind-m-row">
-            <div class="ind-m-metric">
-              <span>Tempo médio / baixa</span>
-              <strong>${tempoTxt}</strong>
-              <small class="pos">${esc(econTxt)}</small>
-            </div>
-            <div class="ind-m-metric">
-              <span>Acurácia de inventário</span>
-              <strong>${fmt(dv.antes.acuracia_pct)}% → <b class="pos">${fmt(dv.depois.acuracia_pct)}%</b></strong>
-              <small>Divergência: ${fmt(dv.antes.divergencia_pct)}% → ${fmt(dv.depois.divergencia_pct)}%</small>
-            </div>
+          <div class="ind-m-inline">
+            <span>Tempo médio: <strong class="pos">${tempoTxt}${esc(econTxt)}</strong></span>
+            <span>Acurácia: <strong>${fmt(dv.antes.acuracia_pct)}% → <b class="pos">${fmt(dv.depois.acuracia_pct)}%</b></strong></span>
           </div>`;
     } catch {
         box.innerHTML = '<span class="muted">Disponível ao reconectar ao servidor.</span>';
@@ -550,33 +540,11 @@ async function loadDashboard() {
         const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         $('#atualizadoEm').textContent = `Atualizado às ${agora}`;
         renderAtalhosMobile();
-        loadCortesMobile();
         loadIndicadoresMobile();
         window.TecFila?.atualizarCatalogo();
     } catch {
         setConn(false);
         $('#atualizadoEm').textContent = 'Offline · usando contingência local';
-    }
-}
-
-async function loadCortesMobile() {
-    try {
-        const c = await api('/api/cortes/resumo?dias=30');
-        $('#corteMini').innerHTML = `
-          <div class="corte-mini-item"><span>Hoje</span><strong>${fmt(c.totais.hoje_m)} m</strong><small>${c.totais.hoje_lancamentos} corte(s)</small></div>
-          <div class="corte-mini-item"><span>7 dias</span><strong>${fmt(c.totais.sete_dias_m)} m</strong><small>via QR</small></div>
-          <div class="corte-mini-item destaque"><span>30 dias</span><strong>${fmt(c.totais.periodo_m)} m</strong><small>${c.totais.lancamentos} corte(s)</small></div>`;
-
-        const max = Math.max(...c.tecidos.map(t => t.total_m), 1);
-        $('#corteTopMobile').innerHTML = c.tecidos.length
-            ? '<p class="step-label">Mais cortados no período</p>' + c.tecidos.slice(0, 3).map(t => `
-              <div class="corte-linha">
-                <div class="corte-linha-top"><span>${esc(t.nome)}</span><strong>${fmt(t.total_m)} m</strong></div>
-                <div class="corte-barra"><span style="width:${Math.max(3, (t.total_m / max) * 100).toFixed(1)}%"></span></div>
-              </div>`).join('')
-            : '<p class="corte-vazio muted">Nenhum corte no período. Ao registrar um corte, a metragem entra aqui automaticamente.</p>';
-    } catch {
-        $('#corteTopMobile').innerHTML = '<p class="corte-vazio muted">Não foi possível carregar a metragem cortada.</p>';
     }
 }
 
@@ -605,7 +573,9 @@ $('#ordemTecidos').addEventListener('change', e => {
 
 $('#alertas').addEventListener('click', e => {
     if (!e.target.closest('[data-filtrar-alerta]')) return;
-    $('#chipsSituacao .chip[data-situacao="alerta"]').click();
+    $$('#chipsSituacao .chip').forEach(c => c.classList.remove('active'));
+    state.situacao = 'alerta';
+    loadDashboard();
 });
 
 $('#listaTecidos').addEventListener('click', e => {
@@ -1566,13 +1536,6 @@ document.addEventListener('keydown', e => {
     fecharEstoque();
     fecharAjuda();
     esconderDica();
-});
-
-/* ===== Dica de primeira visita ===== */
-if (!localStorage.getItem(DICA_KEY)) $('#dicaBoasVindas').classList.remove('hidden');
-$('#btnFecharDica').addEventListener('click', () => {
-    localStorage.setItem(DICA_KEY, '1');
-    $('#dicaBoasVindas').classList.add('hidden');
 });
 
 /* ===== PWA: instalação e service worker ===== */

@@ -23,8 +23,12 @@
     box-sizing: border-box
 }
 
+html,
 body {
     margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
@@ -39,19 +43,19 @@ body {
 .app {
     display: grid;
     grid-template-columns: 228px 1fr;
-    min-height: 100vh
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip
 }
 
 .sidebar {
-    background:
-        radial-gradient(120% 45% at 0% 0%, rgb(240 147 27 / .10), transparent 60%),
-        linear-gradient(180deg, #06263f 0%, #083453 55%, #062238 100%);
+    background: linear-gradient(180deg, #06263f 0%, #083453 55%, #062238 100%);
     color: #dbe7f3;
     display: flex;
     flex-direction: column;
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: 100dvh;
     border-right: 1px solid #ffffff10
 }
 
@@ -690,9 +694,7 @@ body {
     border-radius: 50%;
     background: #dc2626;
     color: #fff;
-    font-size: 1.1rem;
-    box-shadow: 0 0 0 4px rgb(220 38 38 / .14);
-    animation: alertaPulso 2.4s ease-in-out infinite
+    font-size: 1.1rem
 }
 
 .alerta-texto {
@@ -2310,6 +2312,107 @@ select:focus {
 
 .btn-demo-login:hover {
     background: #fde8c3
+}
+
+/* ===== Refatoração visual limpa (v1.6.0) ===== */
+.kpis.kpis-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+.kpi-acuracia .k-value {
+    color: var(--ok)
+}
+
+.toolbar-clean {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px
+}
+
+.toolbar-clean .busca {
+    flex: 1 1 220px
+}
+
+.chips-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap
+}
+
+.chip-d {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    color: var(--text);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.chip-d.active {
+    background: var(--sidebar);
+    color: #fff;
+    border-color: var(--sidebar)
+}
+
+.chip-d.crit.active {
+    background: var(--crit);
+    border-color: var(--crit)
+}
+
+.chip-d.warn.active {
+    background: var(--warn);
+    border-color: var(--warn)
+}
+
+.chip-d.ok.active {
+    background: var(--ok);
+    border-color: var(--ok)
+}
+
+.btn-nova-entrada {
+    margin-left: auto;
+    white-space: nowrap
+}
+
+@media (max-width: 1120px) {
+    .kpis.kpis-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media (max-width: 768px) {
+    .app {
+        grid-template-columns: 1fr
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .login-overlay {
+        padding: 16px;
+        min-height: 100dvh;
+        overflow-y: auto
+    }
+
+    .login-card {
+        padding: 28px 18px 22px;
+        width: 100%
+    }
+
+    .kpis.kpis-4 {
+        grid-template-columns: 1fr
+    }
 }
 
 
