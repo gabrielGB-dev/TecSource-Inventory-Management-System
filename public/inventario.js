@@ -200,10 +200,21 @@
       display: flex !important;
       flex-direction: row !important;
       align-items: center;
-      gap: 8px !important;
+      justify-content: flex-start;
+      gap: 10px !important;
       margin-bottom: 12px;
       font-size: .86rem !important;
       color: var(--text, #17293d) !important;
+      cursor: pointer;
+    }
+    .inv-check input[type="checkbox"] {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--brand, #0b6fc4);
       cursor: pointer;
     }
     .inv-submit {
